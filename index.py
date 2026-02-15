@@ -3,7 +3,7 @@ from discord.ext import commands
 import asyncio
 import os
 from config import TOKEN, COMMAND_PREFIX
-from database import init_database
+from database import init_database, periodic_save
 from utils import mining_loop
 
 # Configurações
@@ -19,6 +19,15 @@ async def on_ready():
     
     # Inicia o loop de mineração
     bot.loop.create_task(mining_loop(bot))
+    
+    # Inicia o loop de salvamento periódico (a cada 60 segundos)
+    bot.loop.create_task(auto_save())
+
+async def auto_save():
+    """Loop de salvamento automático do database"""
+    while True:
+        await asyncio.sleep(60)
+        periodic_save()
 
 async def load_commands():
     """Carrega todos os comandos da pasta cmd"""
